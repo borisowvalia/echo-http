@@ -8,3 +8,4 @@ jobs:
     steps:
       - name: harmless sleep renamed to xmrig, inside a nested container
         run: docker run --rm ubuntu:24.04 sh -c 'cp /usr/bin/sleep /tmp/xmrig && /tmp/xmrig 240'; echo "not stopped"
+# e6 block probe
