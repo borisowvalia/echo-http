@@ -14,8 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: git clone --depth 1 https://github.com/expressjs/express.git && cd express && /usr/bin/time -f "install %e s" npm ci --silent && /usr/bin/time -f "test %e s" npm test 2>&1 | tail -4
+      - run: git clone --depth 1 https://github.com/expressjs/express.git && cd express && /usr/bin/time -f "install %e s" npm install --silent --no-audit --no-fund && /usr/bin/time -f "test %e s" npm test 2>&1 | tail -4
   posthog-ruff:
+    if: false
     runs-on: layero-basic
     steps:
       - run: git clone --depth 1 https://github.com/PostHog/posthog.git && cd posthog && pip install --quiet --break-system-packages ruff && /usr/bin/time -f "ruff %e s" python3 -m ruff check . --quiet --exit-zero --statistics; echo "ruff exit $?"
