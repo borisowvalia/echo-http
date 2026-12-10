@@ -1,0 +1,9 @@
+name: Layero CI unknown label
+on:
+  push:
+    branches: [ci-b11]
+jobs:
+  unknown:
+    runs-on: layero-giant
+    steps:
+      - run: echo never
