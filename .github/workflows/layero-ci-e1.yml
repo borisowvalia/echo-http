@@ -1,0 +1,25 @@
+name: Layero CI neighbor isolation
+on:
+  push:
+    branches: [ci-e1]
+jobs:
+  listener:
+    runs-on: layero-basic
+    steps:
+      - name: listen on 7000 and publish own address
+        run: |
+          ip -4 -o addr show eth0 | awk '{print $4}' | cut -d/ -f1 > /tmp/ip; echo "listener ip $(cat /tmp/ip)"
+          (while true; do echo ok | nc -l -p 7000 -q 1 >/dev/null 2>&1; done) &
+          sleep 2; timeout 3 bash -c "echo > /dev/tcp/127.0.0.1/7000" && echo "self ok"
+          sleep 75
+  prober:
+    runs-on: layero-basic
+    steps:
+      - name: scan neighbor /28 networks of the CI bridge for port 7000
+        run: |
+          me=$(ip -4 -o addr show eth0 | awk '{print $4}' | cut -d/ -f1); echo "prober ip $me"
+          sleep 15
+          base=$(echo $me | cut -d. -f1-2); open=0
+          for c in $(seq 0 3); do for d in $(seq 2 14); do ip=$base.$c.$d; [ "$ip" = "$me" ] && continue
+            timeout 1 bash -c "echo > /dev/tcp/$ip/7000" 2>/dev/null && { echo "OPEN $ip:7000"; open=1; }; done; done
+          echo "neighbors reachable: $open"; test $open = 0
