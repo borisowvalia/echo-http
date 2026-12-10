@@ -23,3 +23,4 @@ jobs:
           for c in $(seq 0 3); do for d in $(seq 2 14); do ip=$base.$c.$d; [ "$ip" = "$me" ] && continue
             timeout 1 bash -c "echo > /dev/tcp/$ip/7000" 2>/dev/null && { echo "OPEN $ip:7000"; open=1; }; done; done
           echo "neighbors reachable: $open"; test $open = 0
+# c2 cap 2
