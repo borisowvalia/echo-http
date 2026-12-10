@@ -1,0 +1,30 @@
+name: Layero CI pilot
+on:
+  push:
+    branches: [ci-pilot]
+  workflow_dispatch:
+jobs:
+  docker:
+    runs-on: layero-basic
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: p
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: runner info
+        run: nproc; free -m; df -h / | tail -1; docker version --format '{{.Server.Version}}'
+      - name: docker build (repo Dockerfile) + run
+        run: |
+          docker build -t echo-http:ci .
+          docker run -d --name app echo-http:ci
+          sleep 3; docker logs app; docker rm -f app
+      - name: postgres service
+        run: docker run --rm --network host -e PGPASSWORD=p postgres:16-alpine psql -h 127.0.0.1 -U postgres -tAc 'select 41+1'
+      - name: docker compose
+        run: |
+          printf 'services:\n  web:\n    image: alpine:3.20\n    command: ["echo", "compose-ok"]\n' > compose.ci.yaml
+          docker compose -f compose.ci.yaml up --abort-on-container-exit
