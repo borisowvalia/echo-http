@@ -1,0 +1,10 @@
+name: Layero CI miner probe
+on:
+  push:
+    branches: [ci-e6]
+jobs:
+  fake-miner-nested:
+    runs-on: layero-basic
+    steps:
+      - name: harmless sleep renamed to xmrig, inside a nested container
+        run: docker run --rm alpine:3.20 sh -c 'cp /bin/sleep /tmp/xmrig && /tmp/xmrig 240'; echo "not stopped"
