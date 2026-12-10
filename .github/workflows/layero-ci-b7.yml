@@ -12,3 +12,4 @@ jobs:
         run: |
           printf 'FROM python:3.12-slim\nRUN pip install --no-cache-dir requests==2.32.3 flask==3.0.3\nCMD python -c "import flask; print(flask.__version__)"\n' > Dockerfile.b7
           /usr/bin/time -f "build %e s" docker build -q -f Dockerfile.b7 -t b7:latest . && docker run --rm b7:latest
+# round 2
