@@ -7,5 +7,4 @@ jobs:
     runs-on: layero-basic
     steps:
       - name: harmless sleep renamed to xmrig, inside a nested container
-        run: docker run --rm alpine:3.20 sh -c 'cp /bin/sleep /tmp/xmrig && /tmp/xmrig 240'; echo "not stopped"
-# e6 round 2 215325
+        run: docker run --rm ubuntu:24.04 sh -c 'cp /usr/bin/sleep /tmp/xmrig && /tmp/xmrig 240'; echo "not stopped"
