@@ -6,5 +6,4 @@ jobs:
   long:
     runs-on: layero-basic
     steps:
-      - run: echo start; sleep 400; echo "not reached"
-# b10 204412
+      - run: echo start; sleep 60; echo "finished after suspend"
