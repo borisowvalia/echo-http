@@ -1,0 +1,15 @@
+name: Layero CI disk fill
+on:
+  push:
+    branches: [ci-c4]
+jobs:
+  fill:
+    runs-on: layero-basic
+    steps:
+      - name: write 50 GB (size limit 40 GB)
+        continue-on-error: true
+        run: df -h / | tail -1; for i in $(seq 1 50); do fallocate -l 1G /tmp/fill.$i || { echo "stopped at $i GB"; break; }; done; df -h / | tail -1
+      - name: inner docker volume too
+        continue-on-error: true
+        run: docker run --rm -v /tmp:/h alpine:3.20 sh -c 'df -h /h | tail -1'
+      - run: echo alive; du -sh /tmp
