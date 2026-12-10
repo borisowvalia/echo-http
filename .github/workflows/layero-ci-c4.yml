@@ -12,4 +12,4 @@ jobs:
       - name: inner docker volume too
         continue-on-error: true
         run: docker run --rm -v /tmp:/h alpine:3.20 sh -c 'df -h /h | tail -1'
-      - run: echo alive; du -sh /tmp
+      - run: echo alive; du -sh /tmp; sleep 180; echo "not stopped"
