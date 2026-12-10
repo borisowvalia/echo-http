@@ -4,17 +4,18 @@ on:
     branches: [ci-bench]
 jobs:
   redis-build:
+    if: false
     runs-on: layero-basic
     steps:
       - run: git clone --depth 1 --branch 7.4.1 https://github.com/redis/redis.git && cd redis && /usr/bin/time -f "build %e s" make -j2 >/dev/null && ./src/redis-server --version
-  zod-test:
+  express-test:
     runs-on: layero-basic
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: git clone --depth 1 https://github.com/colinhacks/zod.git && cd zod && corepack enable && /usr/bin/time -f "install %e s" pnpm install --frozen-lockfile >/dev/null && /usr/bin/time -f "test %e s" pnpm -r --filter zod test 2>&1 | tail -5
+      - run: git clone --depth 1 https://github.com/expressjs/express.git && cd express && /usr/bin/time -f "install %e s" npm ci --silent && /usr/bin/time -f "test %e s" npm test 2>&1 | tail -4
   posthog-ruff:
     runs-on: layero-basic
     steps:
-      - run: git clone --depth 1 https://github.com/PostHog/posthog.git && cd posthog && pip install --quiet --break-system-packages ruff && /usr/bin/time -f "ruff %e s" ruff check . --quiet --exit-zero --statistics; echo "ruff exit $?"
+      - run: git clone --depth 1 https://github.com/PostHog/posthog.git && cd posthog && pip install --quiet --break-system-packages ruff && /usr/bin/time -f "ruff %e s" python3 -m ruff check . --quiet --exit-zero --statistics; echo "ruff exit $?"
