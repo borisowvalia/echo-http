@@ -1,0 +1,70 @@
+name: Layero CI scenarios
+on:
+  push:
+    branches: [ci-scenarios]
+jobs:
+  c1-limits:
+    runs-on: layero-basic
+    steps:
+      - name: cgroup limits seen by the job
+        run: |
+          cat /sys/fs/cgroup/cpu.max; cat /sys/fs/cgroup/memory.max; cat /sys/fs/cgroup/pids.max
+          nproc; free -m | head -2
+          test "$(cat /sys/fs/cgroup/memory.max)" = 3221225472
+          read q p < /sys/fs/cgroup/cpu.max; test "$q" = 200000 && test "$p" = 100000
+  c3-oom:
+    runs-on: layero-basic
+    steps:
+      - name: allocate 5 GB (limit 3 GB)
+        id: oom
+        continue-on-error: true
+        run: python3 -c "b = bytearray(5*1024**3); print('allocated', len(b))"
+      - name: job survives its own OOM
+        run: echo "oom step outcome=${{ steps.oom.outcome }}"; test "${{ steps.oom.outcome }}" = failure; echo alive
+  e-isolation:
+    runs-on: layero-basic
+    steps:
+      - name: private networks, metadata, node services are closed
+        run: |
+          gw=$(ip route | awk '/default/{print $3}'); echo "gw=$gw"
+          closed() { if timeout 4 bash -c "echo > /dev/tcp/$1/$2" 2>/dev/null; then echo "OPEN $1:$2"; return 1; else echo "closed $1:$2"; fi; }
+          closed 10.62.255.5 22 && closed 169.254.169.254 80 && closed $gw 22 && closed $gw 10050 && closed 172.17.0.1 22 && closed 172.30.0.1 14443
+      - name: node docker sockets are not visible
+        run: |
+          ls -la /var/run/docker.sock; docker info --format 'inner daemon: {{.Name}}'
+          ! ls /run/layero-ci-docker.sock /run/containerd/containerd.sock 2>/dev/null
+      - name: root in the job is not root on the node
+        run: sudo cat /proc/self/uid_map; sudo awk '{exit !($1==0 && $2!=0)}' /proc/self/uid_map
+      - name: internet works
+        run: curl -fsS -o /dev/null https://github.com && echo net-ok
+  b4-container:
+    runs-on: layero-basic
+    container: python:3.12-alpine
+    steps:
+      - run: python3 -c "import sys; print(sys.version)"; cat /etc/alpine-release
+  b6-cache:
+    runs-on: layero-basic
+    steps:
+      - uses: actions/cache@v4
+        id: c
+        with:
+          path: ~/.cache/layero-ci-probe
+          key: layero-ci-probe-${{ github.run_id }}
+      - run: mkdir -p ~/.cache/layero-ci-probe && date > ~/.cache/layero-ci-probe/stamp && echo "hit=${{ steps.c.outputs.cache-hit }}"
+  b6-cache-restore:
+    needs: b6-cache
+    runs-on: layero-basic
+    steps:
+      - uses: actions/cache/restore@v4
+        id: r
+        with:
+          path: ~/.cache/layero-ci-probe
+          key: layero-ci-probe-${{ github.run_id }}
+      - run: echo "hit=${{ steps.r.outputs.cache-hit }}"; test "${{ steps.r.outputs.cache-hit }}" = true; cat ~/.cache/layero-ci-probe/stamp
+  b8-matrix:
+    runs-on: layero-basic
+    strategy:
+      matrix:
+        n: [1, 2, 3]
+    steps:
+      - run: echo "matrix ${{ matrix.n }}"; sleep 15
