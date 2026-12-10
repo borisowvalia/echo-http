@@ -1,0 +1,14 @@
+name: Layero CI docker cache
+on:
+  push:
+    branches: [ci-b7]
+jobs:
+  build:
+    runs-on: layero-basic
+    steps:
+      - name: images already in the inner daemon
+        run: docker images --format '{{.Repository}}:{{.Tag}}' | head
+      - name: build (python base + pip layer)
+        run: |
+          printf 'FROM python:3.12-slim\nRUN pip install --no-cache-dir requests==2.32.3 flask==3.0.3\nCMD python -c "import flask; print(flask.__version__)"\n' > Dockerfile.b7
+          /usr/bin/time -f "build %e s" docker build -q -f Dockerfile.b7 -t b7:latest . && docker run --rm b7:latest
