@@ -1,0 +1,9 @@
+name: Layero CI cancel and ceiling
+on:
+  push:
+    branches: [ci-b9]
+jobs:
+  long:
+    runs-on: layero-basic
+    steps:
+      - run: echo start; sleep 400; echo "not reached"
