@@ -17,4 +17,4 @@ jobs:
   posthog-ruff:
     runs-on: layero-basic
     steps:
-      - run: git clone --depth 1 https://github.com/PostHog/posthog.git && cd posthog && pip install --quiet --break-system-packages ruff && /usr/bin/time -f "ruff %e s" ruff check . --quiet --exit-zero | tail -2
+      - run: git clone --depth 1 https://github.com/PostHog/posthog.git && cd posthog && pip install --quiet --break-system-packages ruff && /usr/bin/time -f "ruff %e s" ruff check . --quiet --exit-zero --statistics; echo "ruff exit $?"
