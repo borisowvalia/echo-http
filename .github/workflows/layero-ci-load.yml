@@ -1,0 +1,22 @@
+name: Layero CI three at once
+on:
+  push:
+    branches: [ci-load]
+jobs:
+  redis-build:
+    runs-on: layero-basic
+    steps:
+      - run: git clone -q --depth 1 --branch 7.4.1 https://github.com/redis/redis.git && cd redis && /usr/bin/time -f "redis build %e s, max %M KB" make -j2 >/dev/null
+  express-test:
+    runs-on: layero-basic
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git clone -q --depth 1 https://github.com/expressjs/express.git && cd express && npm install --silent --no-audit --no-fund && /usr/bin/time -f "express test %e s, max %M KB" npm test 2>&1 | tail -3
+  docker-build:
+    runs-on: layero-basic
+    steps:
+      - run: |
+          printf 'FROM python:3.12-slim\nRUN pip install --no-cache-dir numpy==2.1.3 pandas==2.2.3\n' > Dockerfile.load
+          /usr/bin/time -f "docker build %e s" docker build -q --no-cache -f Dockerfile.load -t load:1 .
