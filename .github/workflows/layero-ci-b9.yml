@@ -7,4 +7,4 @@ jobs:
     runs-on: layero-basic
     steps:
       - run: echo start; sleep 400; echo "not reached"
-# b10 cancel probe
+# b10 graceful 1715
