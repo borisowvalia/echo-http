@@ -1,0 +1,17 @@
+name: Layero CI smoke
+on:
+  push:
+    branches: [ci-acceptance]
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  smoke:
+    runs-on: layero-basic
+    timeout-minutes: 2
+    steps:
+      - name: Check runner
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          echo "Layero CI smoke passed"
